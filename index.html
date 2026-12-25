@@ -3378,7 +3378,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
  </div>
  <div>
  <label for="batchJsonInput" style="display:block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.4px; color:var(--muted); margin-bottom:5px;">2. Tempel Balasan JSON Array dari Gemini</label>
- <textarea id="batchJsonInput" rows="5" style="width:100%; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px;" placeholder='[{"hanzi":"坚持","pinyin":"jiān chí","meaning":"bertahan / konsisten","pos":"Kata Kerja","level":"HSK 5","syllables":[{"char":"坚","pinyin":"jiān","meaning":"kuat/teguh"}],"collocations":[{"zh":"坚持下去","id":"terus bertahan"}],"exampleZh":"...","exampleId":"...","extSynonyms":[{"hanzi":"维持","pinyin":"wéi chí","note":"mempertahankan"}]}]'></textarea>
+ <textarea id="batchJsonInput" rows="5" style="width:100%; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px;" placeholder='[{"hanzi":"坚持","pinyin":"jiān chí","altReadings":[],"meaning":"bertahan / konsisten","pos":"Kata Kerja","wordType":"umum","register":"netral","level":"HSK 5","category":"Harian: Emosi & Sikap","tags":["Harian: Emosi & Sikap"],"syllables":[{"char":"坚","pinyin":"jiān","meaning":"kuat/teguh"}],"collocations":[{"zh":"坚持下去","id":"terus bertahan"}],"mnemonic":"...","exampleZh":"...","examplePinyin":"...","exampleId":"...","tip":"...","grammarPattern":"","antonyms":[],"synonyms":[],"extSynonyms":[{"hanzi":"维持","pinyin":"wéi chí","note":"mempertahankan agar tetap berjalan (HSK 5)"}],"note":""}]'></textarea>
  <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:7px;">
  <button class="btn btn-sm" id="btnBatchPreview" type="button">Cek JSON</button>
  <button class="btn btn-sm btn-primary" id="btnBatchImportJson" type="button">Import JSON Batch</button>
@@ -3826,7 +3826,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
  <button class="icon-btn" id="btnCloseAiJson" type="button" aria-label="Tutup"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
  </div>
  <p class="box-sub" id="aiJsonModalSub" style="margin-bottom:8px;">Klik <strong>Prompt JSON</strong> → tempel di chat Gemini → salin balasan JSON-nya → tempel di bawah ini. Seluruh tab kartu akan terisi otomatis.</p>
- <textarea id="aiJsonTextarea" rows="8" style="width:100%; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px;" placeholder='{"hanzi":"...","pinyin":"pīn yīn","altReadings":[],"meaning":"...","pos":"Kata Kerja","wordType":"umum","register":"netral","level":"HSK 5","category":"...","tags":["..."],"syllables":[{"char":"字","pinyin":"zì","meaning":"arti"}],"collocations":[{"zh":"frasa","py":"","id":"arti"}],"mnemonic":"...","exampleZh":"...","examplePinyin":"","exampleId":"...","tip":"...","grammarPattern":"","antonyms":[],"synonyms":[],"extSynonyms":[{"hanzi":"pembanding","pinyin":"pīn yīn","note":"nuansa beda + level"}],"note":""}'></textarea>
+ <textarea id="aiJsonTextarea" rows="8" style="width:100%; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px;" placeholder='{"hanzi":"...","pinyin":"pīn yīn","altReadings":[],"meaning":"...","pos":"Kata Kerja","wordType":"umum","register":"netral","level":"HSK 5","category":"...","tags":["..."],"syllables":[{"char":"字","pinyin":"zì","meaning":"arti"}],"collocations":[{"zh":"frasa","id":"arti"}],"mnemonic":"...","exampleZh":"...","examplePinyin":"...","exampleId":"...","tip":"...","grammarPattern":"","antonyms":[],"synonyms":[],"extSynonyms":[{"hanzi":"pembanding","pinyin":"pīn yīn","note":"nuansa beda + level"}],"note":""}'></textarea>
  <div id="aiJsonMsg" class="status-msg"></div>
  <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
  <button class="btn btn-sm" id="btnCancelAiJson" type="button">Batal</button>
@@ -8305,6 +8305,89 @@ const RAW_DEFAULT = [{"n":1,"h":"唉","p":"āi","m":"duh / sayang sekali","g":"K
    };
  }
 
+ function formatRefLines(arr, perLine = 4) {
+   const lines = [];
+   for (let i = 0; i < arr.length; i += perLine) {
+     lines.push('  - ' + arr.slice(i, i + perLine).join(' | '));
+   }
+   return lines.join('\n');
+ }
+
+ function buildCardRulesBlock() {
+   return [
+     '[ATURAN LINGUISTIK & KUALITAS]',
+     '1. Cakupan Entri: Dukung semua jenis kata/ungkapan — 1 karakter (字), kata 2–4 huruf, kata pisah (离合词), akhiran -er (儿化音), serapan fonetik, huruf polifonik (多音字), idiom (成语/俗语), frasa, slang/teknis, hingga HSK 1–6 / HSK 7-9 / Umum.',
+     '2. Pinyin: Wajib huruf kecil, berdiakritik nada akurat, dan dipisah spasi per suku kata (contoh: "jiān chí", "gàn huór", "hěn hǎo"). Untuk 多音字, tulis bacaan utama sesuai arti kartu di "pinyin" dan bacaan lain di "altReadings" (format: ["lè — gembira"]).',
+     '3. Kata Serapan Fonetik (contoh: 沙发, 冰激凌): Jangan mengarang makna harfiah per karakter; tulis keterangan sebagai serapan bunyi di "syllables" dan "mnemonic".',
+     '4. Kata Pisah (离合词, contoh: 熬夜, 洗澡): Isi "wordType": "离合词", dan cantumkan pola sisipan (contoh: "熬了个夜 / 洗完澡") di "grammarPattern" atau "tip".',
+     '5. Idiom (成语) & Peribahasa (俗语): Pecah "syllables" per kata/bagian penting (maks. 4 item), tulis makna kiasan ringkas di "mnemonic", dan kosongkan "pos": "" (atau pilih fungsi kalimat terdekat) lalu tandai di "wordType" & "tags".',
+     '6. Kesesuaian Level & Anti-Halusinasi: Sesuaikan kosakata contoh kalimat dengan "level" kata target. Jika suatu field memang tidak relevan (mis. benda konkret tanpa sinonim dekat), isi [] atau "" — dilarang mengarang.',
+     '7. Bahasa & Gaya: Gunakan Bahasa Indonesia alami, ringkas, dan jelas untuk pelajar Mandarin (tanpa terjemahan Inggris kecuali istilah teknis).',
+     '8. Catatan Bernilai Tinggi ("note"): Isi hanya jika ada info penting (varian tradisional bila jauh berbeda, ejaan/bacaan alternatif, atau kesalahan umum pelajar Indonesia). Jangan ulang isi "tip" atau "mnemonic".',
+     '',
+     '[KUOTA & ATURAN PER FIELD]',
+     '- "meaning"       : Ringkas, 1–3 padanan paling umum dipisah " / ".',
+     '- "pos"           : Wajib tepat dari POS_OPTIONS, atau "" untuk 成语/俗语/frasa bebas.',
+     '- "category"      : 1 nilai utama — gunakan key exact dari DAILY_CATEGORIES, SYNONYM_CLUSTERS, atau format "<level> Umum".',
+     '- "tags"          : 1–4 label relevan (prioritaskan key exact bila cocok).',
+     '- "syllables"     : 1 item per karakter (maks. 4 untuk frasa/成语), beri arti morfem inti yang mudah diingat.',
+     '- "collocations"  : 2–4 pasangan kata alami (搭配) berfrekuensi tinggi. Format wajib: {"zh": "...", "id": "..."}.',
+     '- "exampleZh/Id"  : 1 kalimat alami dan kontekstual + "examplePinyin" bernada akurat.',
+     '- "synonyms"      : 0–4 string Hanzi murni sinonim dekat (tanpa pinyin/keterangan, tanpa menduplikasi "hanzi").',
+     '- "extSynonyms"   : 0–3 pembanding terdekat dengan nuansa beda + level. Format wajib: {"hanzi": "维持", "pinyin": "wéi chí", "note": "mempertahankan agar tetap berjalan (HSK 5)"}. Jangan duplikat dengan "synonyms".',
+     '- "antonyms"      : 0–3 string Hanzi antonim langsung (kosongkan [] jika tidak punya).'
+   ];
+ }
+
+ function buildCardRefsBlock() {
+   const dailyKeys = DAILY_CATEGORIES.map(d => d.key);
+   const synKeys = SYNONYM_CLUSTERS.map(s => s.key);
+   return [
+     '[REFERENSI NILAI RESMI]',
+     `POS_OPTIONS   : ${POS_OPTIONS.join(' | ')}`,
+     `LEVEL_OPTIONS : ${LEVEL_OPTIONS.join(' | ')}`,
+     'DAILY_CATEGORIES (key exact):',
+     formatRefLines(dailyKeys, 4),
+     'SYNONYM_CLUSTERS (key exact, pilih hanya jika benar-benar pas):',
+     formatRefLines(synKeys, 4)
+   ];
+ }
+
+ function buildCardSchemaLines(targetHz = '...') {
+   return [
+     '{',
+     `  "hanzi": ${JSON.stringify(targetHz)},`,
+     '  "pinyin": "pīn yīn",',
+     '  "altReadings": [],',
+     '  "meaning": "arti 1 / arti 2",',
+     '  "pos": "pilih dari POS_OPTIONS (atau kosongkan jika 成语/frasa)",',
+     '  "wordType": "umum | 1 karakter | 离合词 | 成语 | 俗语 | 儿化音 | serapan | slang | frasa | teknis",',
+     '  "register": "lisan | netral | formal | sastra | slang",',
+     '  "level": "HSK 1 | HSK 2 | HSK 3 | HSK 4 | HSK 5 | HSK 6 | HSK 7-9 | Umum / Harian | Kustom",',
+     '  "category": "1 kategori utama",',
+     '  "tags": ["1–4 label"],',
+     '  "syllables": [',
+     '    { "char": "字", "pinyin": "zì", "meaning": "arti morfem / keterangan serapan" }',
+     '  ],',
+     '  "collocations": [',
+     '    { "zh": "frasa alami", "id": "arti singkat" }',
+     '  ],',
+     '  "mnemonic": "jembatan ingatan logis & ringkas",',
+     '  "exampleZh": "1 kalimat Mandarin alami",',
+     '  "examplePinyin": "pīn yīn contoh kalimat",',
+     '  "exampleId": "terjemahan Indonesia alami",',
+     '  "tip": "nuansa makna, register, serta objek yang cocok",',
+     '  "grammarPattern": "opsional, mis. A 对 B 产生…",',
+     '  "antonyms": [],',
+     '  "synonyms": ["Hanzi sinonim dekat"],',
+     '  "extSynonyms": [',
+     '    { "hanzi": "pembanding", "pinyin": "pīn yīn", "note": "nuansa beda + level" }',
+     '  ],',
+     '  "note": "opsional — info tambahan bernilai tinggi"',
+     '}'
+   ];
+ }
+
  function buildCardJsonPrompt(hz, curInfo = {}) {
    const targetHz = String(hz || '').trim() || '[KATA MANDARIN]';
    const mode = String(curInfo.mode || (typeof modalMode !== 'undefined' && modalMode === 'edit' ? 'EDIT' : 'ADD')).toUpperCase();
@@ -8315,56 +8398,43 @@ const RAW_DEFAULT = [{"n":1,"h":"唉","p":"āi","m":"duh / sayang sekali","g":"K
        cleanDraft[k] = v;
      }
    });
-   const dailyKeys = DAILY_CATEGORIES.map(d => d.key);
-   const synKeys = SYNONYM_CLUSTERS.map(s => s.key);
+   const hasDraft = Object.keys(cleanDraft).length > 0;
+
    return [
-     'Kamu adalah leksikografer Mandarin–Indonesia yang presisi. Lengkapi kartu flashcard berikut dalam 1 OBJEK JSON VALID saja (tanpa teks pembuka/penutup, tanpa komentar).',
-     `Mode: ${mode}`,
-     `Target Hanzi: "${targetHz}"`,
-     Object.keys(cleanDraft).length
-       ? `Data yang sudah ada (pertahankan yang sudah akurat, lengkapi yang kosong / perhalus yang kurang tepat):\n${JSON.stringify(cleanDraft, null, 2)}`
-       : 'Status: Kosakata baru (kosong).',
+     '[PERAN & TUGAS]',
+     'Kamu adalah leksikografer Mandarin–Indonesia yang presisi untuk aplikasi flashcard HanziCraft.',
+     'Lengkapi data 1 kartu flashcard dalam format JSON terstruktur untuk kata target berikut.',
      '',
-     '[ATURAN FLEKSIBILITAS]',
-     '1. Dukung semua jenis entri: 1 karakter (字), kata 2–4 huruf, kata pisah (离合词), kata ber-儿 (儿化音), kata serapan fonetik, 多音字, idiom (成语/俗语), frasa, slang/istilah teknis, maupun kosakata HSK 1–6 / HSK 7-9 / Umum.',
-     '2. Pinyin wajib berdiakritik nada huruf kecil dan dipisah spasi per suku kata (mis. "jiān chí", "gàn huór"). Untuk 多音字, pakai bacaan utama sesuai arti kartu dan tulis bacaan lain di "altReadings".',
-     '3. Kata serapan fonetik (mis. 冰激凌, 沙发): jangan mengarang arti harfiah suku kata; jelaskan sebagai serapan bunyi di "syllables" & "mnemonic".',
-     '4. Kata pisah (离合词, mis. 熬夜, 洗澡): isi "wordType": "离合词" dan jelaskan pola sisipannya (mis. 熬了个夜) di "grammarPattern" atau "tip".',
-     '5. Idiom (成语) atau frasa: pecah "syllables" per kata/bagian penting (maks. 4 item) dan tulis makna kiasan singkat di "mnemonic".',
-     '6. Sesuaikan tingkat contoh kalimat dengan level kosakata. Jika suatu field memang tidak relevan (mis. benda konkret tanpa sinonim dekat), isi [] atau "" — jangan mengarang.',
-     '7. Untuk "pos", utamakan salah satu nilai di POS_OPTIONS; jika berupa 成语/frasa, kosongkan atau pilih fungsi terdekat lalu isi "wordType" dan "tags".',
-     '8. "note" hanya untuk info bernilai tinggi (bacaan lain, antonim, bentuk tradisional jika beda, register, atau kesalahan umum pelajar Indonesia). Saat EDIT, jangan menghapus catatan pribadi yang sudah ada.',
+     '[KONTEKS & TARGET]',
+     `- Mode         : ${mode}`,
+     `- Target Hanzi : "${targetHz}"`,
+     hasDraft
+       ? '- Status Draf  : Sudah berisi sebagian data (lihat JSON draf di bawah).'
+       : '- Status Draf  : Kosong (kosakata baru).',
+     ...(hasDraft
+       ? [
+           '',
+           '[DRAF SAAT INI]',
+           JSON.stringify(cleanDraft, null, 2),
+           '',
+           '[ATURAN KHUSUS MODE DRAFT/EDIT]',
+           '- Pertahankan bagian draf yang sudah akurat; lengkapi field kosong dan perhalus hanya yang kurang tepat.',
+           '- Pemetaan format draf -> output: "customSyl" ("ch|py|arti") -> "syllables"; "collocations" ("zh|id") -> objek {zh, id}; "extSynonyms" ("hz|py|note") -> objek {hanzi, pinyin, note}.',
+           '- Jangan menghapus catatan pribadi pengguna di "note" (tambahkan saja bila ada info penting baru).'
+         ]
+       : []),
      '',
-     `POS_OPTIONS: ${JSON.stringify(POS_OPTIONS)}`,
-     `LEVEL_OPTIONS: ${JSON.stringify(LEVEL_OPTIONS)}`,
-     `DAILY_CATEGORIES: ${JSON.stringify(dailyKeys)}`,
-     `SYNONYM_CLUSTERS (pilih hanya jika benar-benar pas): ${JSON.stringify(synKeys)}`,
+     ...buildCardRulesBlock(),
      '',
-     '[FORMAT JSON]',
-     '{',
-     `  "hanzi": "${targetHz}",`,
-     '  "pinyin": "pīn yīn",',
-     '  "altReadings": [],',
-     '  "meaning": "arti Indonesia ringkas (pisah makna dengan \' / \')",',
-     '  "pos": "pilih dari POS_OPTIONS",',
-     '  "wordType": "umum | 1 karakter | 离合词 | 成语 | 儿化音 | serapan | slang | frasa | teknis",',
-     '  "register": "lisan | netral | formal | sastra | slang",',
-     '  "level": "HSK 1–HSK 6 | HSK 7-9 | Umum / Harian | Kustom",',
-     '  "category": "1 kategori utama paling relevan",',
-     '  "tags": ["1–4 label relevan"],',
-     '  "syllables": [{"char": "字", "pinyin": "zì", "meaning": "arti morfem / keterangan serapan"}],',
-     '  "collocations": [{"zh": "frasa alami", "py": "pinyin opsional", "id": "arti singkat"}],',
-     '  "mnemonic": "jembatan ingatan logis & ringkas",',
-     '  "exampleZh": "1 kalimat Mandarin alami",',
-     '  "examplePinyin": "pinyin contoh kalimat",',
-     '  "exampleId": "terjemahan Indonesia alami",',
-     '  "tip": "nuansa makna, register, pasangan objek",',
-     '  "grammarPattern": "opsional, mis. A 对 B 产生…",',
-     '  "antonyms": [],',
-     '  "synonyms": ["Hanzi sinonim dekat saja"],',
-     '  "extSynonyms": [{"hanzi": "pembanding", "pinyin": "pīn yīn", "note": "nuansa beda + level"}],',
-     '  "note": "opsional"',
-     '}'
+     ...buildCardRefsBlock(),
+     '',
+     '[FORMAT OUTPUT JSON]',
+     ...buildCardSchemaLines(targetHz),
+     '',
+     '[ATURAN OUTPUT KETAT]',
+     '- Balas HANYA berupa 1 objek JSON valid (diawali "{" dan diakhiri "}").',
+     '- Tanpa teks pembuka/penutup, tanpa blok markdown ```json, tanpa komentar, dan tanpa koma berlebih (trailing comma).',
+     '- Pastikan seluruh key tetap ada sesuai skema; gunakan "" atau [] untuk field yang kosong.'
    ].join('\n');
  }
 
@@ -8823,7 +8893,7 @@ const RAW_DEFAULT = [{"n":1,"h":"唉","p":"āi","m":"duh / sayang sekali","g":"K
    } else {
      $('aiJsonModalTitle').textContent = 'Tempel JSON Kartu dari Gemini';
      $('aiJsonModalSub').innerHTML = 'Klik <strong>Prompt JSON</strong> → tempel di chat Gemini → salin balasan JSON-nya → tempel di bawah ini. Seluruh tab kartu akan terisi otomatis.';
-     $('aiJsonTextarea').placeholder = '{"hanzi":"...","pinyin":"pīn yīn","altReadings":[],"meaning":"...","pos":"Kata Kerja","wordType":"umum","register":"netral","level":"HSK 5","category":"...","tags":["..."],"syllables":[{"char":"字","pinyin":"zì","meaning":"arti"}],"collocations":[{"zh":"frasa","py":"","id":"arti"}],"mnemonic":"...","exampleZh":"...","examplePinyin":"","exampleId":"...","tip":"...","grammarPattern":"","antonyms":[],"synonyms":[],"extSynonyms":[{"hanzi":"pembanding","pinyin":"pīn yīn","note":"nuansa beda + level"}],"note":""}';
+     $('aiJsonTextarea').placeholder = '{"hanzi":"...","pinyin":"pīn yīn","altReadings":[],"meaning":"...","pos":"Kata Kerja","wordType":"umum","register":"netral","level":"HSK 5","category":"...","tags":["..."],"syllables":[{"char":"字","pinyin":"zì","meaning":"arti"}],"collocations":[{"zh":"frasa","id":"arti"}],"mnemonic":"...","exampleZh":"...","examplePinyin":"...","exampleId":"...","tip":"...","grammarPattern":"","antonyms":[],"synonyms":[],"extSynonyms":[{"hanzi":"pembanding","pinyin":"pīn yīn","note":"nuansa beda + level"}],"note":""}';
    }
    $('aiJsonModal').classList.add('open');
    setTimeout(() => $('aiJsonTextarea').focus(), 60);
@@ -9271,13 +9341,47 @@ const RAW_DEFAULT = [{"n":1,"h":"唉","p":"āi","m":"duh / sayang sekali","g":"K
  $('btnNextSb').onclick = () => { sbIdx++; renderSb(); };
 
  function buildSbAiPrompt() {
-   const targetWords = vocab.filter(v => isLeech(v) || (v.reps || 0) === 0).slice(0, 5).map(v => v.hanzi).join(', ');
+   const targetWords = vocab
+     .filter(v => isLeech(v) || (v.reps || 0) === 0)
+     .slice(0, 5)
+     .map(v => v.hanzi);
+
    return [
-     'Buatkan 3 soal latihan susun kalimat (连词成句) level HSK 5 dalam Bahasa Indonesia.',
-     targetWords ? `Usahakan melibatkan kosakata ini: ${targetWords}` : '',
-     'Balas HANYA berupa JSON array valid tanpa teks tambahan di luar JSON:',
-     '[{"chunks":["potongan1","potongan2","potongan3","potongan4","potongan5"],"full":"kalimat utuh","py":"pinyin bernada","trans":"terjemahan Indonesia","grammar":"nama pola","exp":"penjelasan tata bahasa singkat"}]'
-   ].filter(Boolean).join('\n');
+     '[PERAN & TUGAS]',
+     'Kamu adalah penyusun soal tata bahasa Mandarin HSK 5 untuk latihan Susun Kalimat (连词成句) di aplikasi HanziCraft.',
+     'Buatkan 3 soal kalimat HSK 5 yang alami, bervariasi polanya, dan menantang secara tata bahasa.',
+     '',
+     '[TARGET & CAKUPAN]',
+     '- Jumlah Soal : 3 kalimat',
+     '- Level       : HSK 5',
+     targetWords.length
+       ? `- Kata Target (usahakan libatkan secara alami): ${targetWords.join(', ')}`
+       : '- Kata Target : Bebas (kosakata produktif HSK 5)',
+     '- Variasi Pola: Gunakan 3 pola berbeda (mis. 不仅…而且…, 即使…也…, 哪怕…也…, 既然…就…, 只有…才…, 把/被, akibat 导致/因此, atau keterangan 居然/果然/总算/一律).',
+     '',
+     '[ATURAN VALIDASI & KUALITAS]',
+     '1. Gabungan semua elemen "chunks" tanpa spasi wajib identik dengan "full".',
+     '2. Pecah "full" menjadi 4–7 potongan frasa logis di "chunks" (jangan memecah per 1 karakter secara acak).',
+     '3. Pastikan setiap soal hanya punya 1 urutan kalimat yang paling alami dan tidak ambigu.',
+     '4. "py" wajib pinyin berdiakritik nada akurat; "trans" wajib terjemahan Bahasa Indonesia natural.',
+     '5. "grammar" tulis nama pola singkat & jelas (mis. "既然…，…就…"); "exp" jelaskan fungsi pola dan posisi urutan kata secara ringkas (1–2 kalimat Bahasa Indonesia).',
+     '',
+     '[FORMAT OUTPUT JSON ARRAY]',
+     '[',
+     '  {',
+     '    "chunks": ["potongan1", "potongan2", "potongan3", "potongan4", "potongan5"],',
+     '    "full": "kalimatutuhlengkapdengantandabaca。",',
+     '    "py": "Pīn yīn bernada lengkap.",',
+     '    "trans": "Terjemahan Bahasa Indonesia yang natural.",',
+     '    "grammar": "Nama pola tata bahasa",',
+     '    "exp": "Penjelasan ringkas urutan kata & jebakan umum pelajar Indonesia."',
+     '  }',
+     ']',
+     '',
+     '[ATURAN OUTPUT KETAT]',
+     '- Balas HANYA berupa 1 JSON array valid berisi tepat 3 objek.',
+     '- Tanpa teks di luar JSON, tanpa blok markdown ```json, tanpa komentar, dan tanpa trailing comma.'
+   ].join('\n');
  }
  $('btnSbAiGen').onclick = async () => {
    if (!hasAiKey()) {
@@ -9629,12 +9733,59 @@ const RAW_DEFAULT = [{"n":1,"h":"唉","p":"āi","m":"duh / sayang sekali","g":"K
    toast('5 kata target diisi');
  };
  function buildReadingPrompt() {
-   const topic = $('rgTopic').value.trim() || 'Kehidupan sehari-hari & pekerjaan';
-   const len = $('rgLength').value === 'short' ? '2 paragraf pendek (~130 karakter Hanzi)' : '3 paragraf (~220 karakter Hanzi)';
+   const topic = $('rgTopic').value.trim() || 'Kehidupan sehari-hari, komunikasi & pekerjaan';
+   const isShort = $('rgLength').value === 'short';
+   const paraCount = isShort ? 2 : 3;
+   const lenDesc = isShort
+     ? '2 paragraf pendek (total ~130–160 karakter Hanzi)'
+     : '3 paragraf (total ~210–260 karakter Hanzi)';
+   const qCount = isShort ? '2–3' : '3–4';
+   const paraExZh = Array.from({ length: paraCount }, (_, i) => `"Paragraf ${i + 1}..."`).join(', ');
+   const paraExPy = Array.from({ length: paraCount }, (_, i) => `"Pinyin paragraf ${i + 1}..."`).join(', ');
+   const paraExId = Array.from({ length: paraCount }, (_, i) => `"Terjemahan Indonesia p${i + 1}..."`).join(', ');
+
    return [
-     `Buatkan 1 bacaan Mandarin level HSK 5 (${len}) dengan topik/kata target: ${topic}.`,
-     'Balas HANYA berupa JSON valid tanpa teks tambahan di luar JSON dengan format:',
-     '{"title":"judul Mandarin","topic":"topik singkat Bahasa Indonesia","level":"HSK 5","zh":["paragraf 1","paragraf 2"],"py":["pinyin p1","pinyin p2"],"idTrans":["terjemahan Indonesia p1","terjemahan Indonesia p2"],"qs":[{"q":"pertanyaan pemahaman Mandarin","opts":["A","B","C","D"],"ans":0,"exp":"penjelasan Bahasa Indonesia"}]}'
+     '[PERAN & TUGAS]',
+     'Kamu adalah penulis bahan ajar & soal ujian HSK 5 berbahasa Indonesia untuk aplikasi HanziCraft.',
+     'Susun 1 teks bacaan Mandarin yang alami, menarik, dan sesuai gaya artikel/narasi HSK 5 lengkap dengan pinyin, terjemahan Indonesia, dan soal pemahaman.',
+     '',
+     '[SPESIFIKASI BACAAN]',
+     '- Level Target       : HSK 5',
+     `- Topik / Kata Wajib : ${topic}`,
+     `- Panjang            : ${lenDesc}`,
+     `- Jumlah Soal ("qs") : ${qCount} soal pemahaman`,
+     '',
+     '[ATURAN KUALITAS & VALIDASI]',
+     `1. Wajib punya tepat ${paraCount} item di "zh", tepat ${paraCount} item di "py", dan tepat ${paraCount} item di "idTrans" (urutan 1:1 per paragraf).`,
+     '2. Sisipkan kata target secara alami dan kontekstual (tidak dipaksakan).',
+     '3. Pinyin wajib huruf kecil/kapital awal kalimat yang rapi, berdiakritik nada akurat, sesuai tanda baca paragraf.',
+     '4. Terjemahan "idTrans" wajib Bahasa Indonesia natural, bukan terjemahan kaku kata-per-kata.',
+     '5. Soal "qs" mengikuti gaya HSK 5 (gabungan ide pokok, detail tersurat, inferensi, atau makna kosakata dalam konteks).',
+     '6. Setiap soal wajib memiliki tepat 4 pilihan di "opts" (dengan 1 jawaban benar dan 3 pengecoh masuk akal).',
+     '7. "ans" wajib berupa integer indeks berbasis 0 (0, 1, 2, atau 3) yang menunjuk tepat ke jawaban benar di "opts".',
+     '8. "exp" berisi penjelasan singkat dalam Bahasa Indonesia yang merujuk kalimat bukti di teks.',
+     '',
+     '[FORMAT OUTPUT JSON]',
+     '{',
+     '  "title": "Judul Mandarin singkat",',
+     '  "topic": "Topik singkat Bahasa Indonesia",',
+     '  "level": "HSK 5",',
+     `  "zh": [${paraExZh}],`,
+     `  "py": [${paraExPy}],`,
+     `  "idTrans": [${paraExId}],`,
+     '  "qs": [',
+     '    {',
+     '      "q": "Pertanyaan pemahaman dalam Bahasa Mandarin",',
+     '      "opts": ["Pilihan A", "Pilihan B", "Pilihan C", "Pilihan D"],',
+     '      "ans": 0,',
+     '      "exp": "Alasan singkat + kutipan kalimat bukti (Bahasa Indonesia)"',
+     '    }',
+     '  ]',
+     '}',
+     '',
+     '[ATURAN OUTPUT KETAT]',
+     '- Balas HANYA berupa 1 objek JSON valid.',
+     '- Tanpa teks di luar JSON, tanpa blok markdown ```json, tanpa komentar, dan tanpa trailing comma.'
    ].join('\n');
  }
  $('btnRgCopyPrompt').onclick = async () => {
@@ -9669,16 +9820,32 @@ const RAW_DEFAULT = [{"n":1,"h":"唉","p":"āi","m":"duh / sayang sekali","g":"K
 
  // --- D. BATCH AI WORKFLOW (PULUHAN KATA SEKALIGUS) ---
  function buildBatchCardPrompt(words) {
+   const cleanWords = (Array.isArray(words) ? words : []).map(w => String(w || '').trim()).filter(Boolean);
    return [
-     `Kamu adalah leksikografer Mandarin–Indonesia yang presisi. Buatkan data flashcard lengkap untuk ${words.length} kosakata berikut.`,
-     'Dukung semua jenis entri: 1 karakter (字), kata 2–4 huruf, kata pisah (离合词), kata ber-儿 (儿化音), kata serapan fonetik (jangan mengarang arti harfiah), 多音字, idiom (成语/俗语), frasa, slang/teknis, maupun HSK 1–6 / HSK 7-9 / Umum.',
-     'Balas HANYA berupa 1 JSON array valid tanpa teks tambahan di luar JSON:',
-     'Kata: ' + words.join(', '),
-     `POS_OPTIONS: ${JSON.stringify(POS_OPTIONS)}`,
-     `LEVEL_OPTIONS: ${JSON.stringify(LEVEL_OPTIONS)}`,
+     '[PERAN & TUGAS]',
+     'Kamu adalah leksikografer Mandarin–Indonesia yang presisi untuk aplikasi flashcard HanziCraft.',
+     `Buatkan data flashcard lengkap untuk TEPAT ${cleanWords.length} kosakata Mandarin di bawah ini.`,
      '',
-     'Format tiap objek:',
-     '[{"hanzi":"...","pinyin":"pīn yīn","altReadings":[],"meaning":"arti Indonesia ringkas","pos":"pilih dari POS_OPTIONS","wordType":"umum | 1 karakter | 离合词 | 成语 | 儿化音 | serapan | slang | frasa | teknis","register":"lisan | netral | formal | sastra | slang","level":"HSK 1–HSK 6 | HSK 7-9 | Umum / Harian | Kustom","category":"kategori utama","tags":["1–4 label"],"syllables":[{"char":"字","pinyin":"zì","meaning":"arti morfem / serapan"}],"collocations":[{"zh":"frasa alami","py":"","id":"arti singkat"}],"mnemonic":"jembatan ingatan logis","exampleZh":"kalimat alami","examplePinyin":"","exampleId":"terjemahan Indonesia","tip":"nuansa / pola / sinonim","grammarPattern":"","antonyms":[],"synonyms":[],"extSynonyms":[{"hanzi":"pembanding","pinyin":"pīn yīn","note":"nuansa beda + level"}],"note":""}]'
+     `[DAFTAR TARGET (${cleanWords.length} KATA — JANGAN UBAH URUTAN / JANGAN LEWATI)]`,
+     cleanWords.map((w, i) => `${i + 1}. ${w}`).join('\n'),
+     '',
+     ...buildCardRulesBlock(),
+     '',
+     ...buildCardRefsBlock(),
+     '',
+     '[ATURAN KHUSUS BATCH]',
+     `- Output wajib berisi TEPAT ${cleanWords.length} objek dengan urutan sama persis seperti daftar target.`,
+     '- Jangan menggabungkan dua kata, jangan menghilangkan kata yang sudah umum, dan jangan membuat duplikat.',
+     '- Jaga jawaban tetap ringkas & padat agar seluruh array selesai tanpa terpotong.',
+     '',
+     '[FORMAT OUTPUT JSON ARRAY]',
+     '[',
+     buildCardSchemaLines('KATA_TARGET').map(line => '  ' + line).join('\n'),
+     ']',
+     '',
+     '[ATURAN OUTPUT KETAT]',
+     '- Balas HANYA berupa 1 JSON array valid (diawali "[" dan diakhiri "]").',
+     '- Tanpa teks pembuka/penutup, tanpa blok markdown ```json, tanpa komentar, dan tanpa trailing comma.'
    ].join('\n');
  }
 
